@@ -1,10 +1,3 @@
-//
-//  SimpleTasksApp.swift
-//  SimpleTasks
-//
-//  Created by Ernesto Galinro Rojo on 15/01/26.
-//
-
 import SwiftUI
 import SwiftData
 
@@ -23,9 +16,27 @@ struct SimpleTasksApp: App {
         }
     }()
 
+    @State private var securityManager = SecurityManager()
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ZStack {
+                ContentView()
+                    .tint(.primary)
+                
+                if securityManager.isLocked {
+                    LockView(authenticateAction: securityManager.authenticate)
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
+            }
+            .environment(securityManager)
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .inactive || newPhase == .background {
+                    securityManager.lockApp()
+                }
+            }
         }
         .modelContainer(sharedModelContainer)
     }
